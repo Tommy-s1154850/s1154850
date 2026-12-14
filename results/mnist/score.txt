@@ -1,0 +1,13 @@
+classifier_test_accuracy 0.9903
+IS_generated 7.54
+IS_real 9.66
+class_0 0.134
+class_1 0.122
+class_2 0.081
+class_3 0.120
+class_4 0.057
+class_5 0.078
+class_6 0.109
+class_7 0.100
+class_8 0.094
+class_9 0.104

@@ -1,0 +1,13 @@
+classifier_test_accuracy 0.8997
+IS_generated 5.71
+IS_real 7.74
+class_T-shirt 0.133
+class_Trouser 0.097
+class_Pullover 0.107
+class_Dress 0.097
+class_Coat 0.094
+class_Sandal 0.049
+class_Shirt 0.067
+class_Sneaker 0.120
+class_Bag 0.104
+class_Boot 0.130

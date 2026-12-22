@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCGAN Image Generation: MNIST vs Fashion-MNIST — EEB532 Final Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root{
+    --ink:#14213D; --text:#2D3748; --soft:#5A6475; --paper:#FBFAF7; --panel:#FFFFFF;
+    --line:#E4E0D6; --blue:#1864AB; --orange:#C2410C; --tint:#F3F1EB; --code:#14213D;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--text);font:17px/1.7 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+  a{color:var(--blue)}
+  .skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:8px 14px;z-index:10}
+  .skip:focus{left:8px}
+  .layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1240px;margin:0 auto}
+  nav{position:sticky;top:0;height:100vh;overflow:auto;padding:40px 24px 40px 28px;border-right:1px solid var(--line)}
+  nav .brand{font-family:"Source Serif 4",Georgia,serif;font-weight:700;color:var(--ink);font-size:19px;line-height:1.3}
+  nav .sub{color:var(--soft);font-size:13px;margin:4px 0 24px}
+  nav ol{list-style:none;padding:0;margin:0;counter-reset:n}
+  nav li{counter-increment:n}
+  nav li a{display:block;padding:6px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14.5px}
+  nav li a::before{content:counter(n,decimal-leading-zero);color:var(--soft);font:600 12px "JetBrains Mono",monospace;margin-right:10px}
+  nav li a:hover,nav li a.active{background:var(--tint);color:var(--ink)}
+  main{padding:56px 64px 96px;min-width:0}
+  header.hero{padding-bottom:40px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .eyebrow{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin:0 0 12px}
+  h1{font-family:"Source Serif 4",Georgia,serif;color:var(--ink);font-size:44px;line-height:1.15;margin:0 0 16px}
+  h2{font-family:"Source Serif 4",Georgia,serif;color:var(--ink);font-size:31px;line-height:1.25;margin:0 0 20px}
+  h3{color:var(--ink);font-size:19px;margin:32px 0 10px}
+  section{padding:48px 0 8px;scroll-margin-top:16px}
+  .lede{font-size:20px;color:var(--ink);max-width:62ch}
+  p{max-width:72ch}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin:24px 0;color:var(--soft);font-size:15px}
+  .meta b{color:var(--ink);font-weight:600}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .btn{display:inline-block;padding:9px 16px;border:1px solid var(--line);background:var(--panel);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+  .btn:hover{border-color:var(--ink)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0 8px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .kpi .v{font:700 32px "Source Serif 4",Georgia,serif;color:var(--ink);line-height:1.1}
+  .kpi .l{font-size:13.5px;color:var(--soft);margin-top:6px;line-height:1.4}
+  .mn{color:var(--blue)} .fa{color:var(--orange)}
+  .callout{background:var(--tint);border-left:4px solid var(--ink);border-radius:0 12px 12px 0;padding:16px 22px;margin:20px 0;max-width:72ch}
+  .callout p{margin:0}
+  table{border-collapse:collapse;width:100%;margin:16px 0 8px;font-size:15.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{background:var(--tint);color:var(--ink);text-align:left;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line)}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tablewrap{overflow-x:auto}
+  figure{margin:24px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  figure img{display:block;width:100%;height:auto;border-radius:8px}
+  figure img.pix{image-rendering:pixelated;background:#000}
+  figcaption{font-size:14.5px;color:var(--soft);margin-top:12px;line-height:1.55}
+  figcaption b{color:var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid2 figure{margin:0}
+  pre{background:var(--code);color:#E6EDF7;border-radius:12px;padding:18px 22px;overflow-x:auto;font:14px/1.65 "JetBrains Mono",Consolas,monospace;margin:16px 0}
+  code{font:0.9em "JetBrains Mono",Consolas,monospace;background:var(--tint);padding:1px 6px;border-radius:5px}
+  pre code{background:none;padding:0;font-size:inherit}
+  .c{color:#8FA3BF}
+  ol.steps,ul.tight{padding-left:22px;max-width:72ch}
+  ol.steps li,ul.tight li{margin:6px 0}
+  .rq{display:grid;gap:14px;margin:20px 0}
+  .rq div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .rq b{font:600 13px "JetBrains Mono",monospace;color:var(--orange);display:block;margin-bottom:4px;letter-spacing:.06em}
+  .diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:20px 0 8px}
+  .diagram svg{width:100%;height:auto;display:block}
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+  @media (max-width:900px){
+    .layout{display:block}
+    nav{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);padding:24px}
+    nav ol{columns:2}
+    main{padding:32px 20px 64px}
+    h1{font-size:34px}
+    .kpis{grid-template-columns:1fr 1fr}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to report</a>
+<div class="layout">
+
+<nav aria-label="Report sections">
+  <div class="brand">EEB532 Final Project</div>
+  <div class="sub">Pattern Recognition · Topic 3</div>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#background">Background</a></li>
+    <li><a href="#method">Method</a></li>
+    <li><a href="#changes">My modifications</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+    <li><a href="#code">How to run</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="overview" style="padding-top:0">
+<header class="hero">
+  <p class="eyebrow">EEB532 Pattern Recognition · Topic 3 · Image Generation</p>
+  <h1>DCGAN Image Generation:<br>MNIST vs Fashion-MNIST</h1>
+  <p class="lede">With the same DCGAN and the same settings, how much harder is it to generate clothing than handwritten digits?</p>
+  <div class="meta">
+    <span><b>Student</b> 蕭竣 (Hsiao Chun)</span>
+    <span><b>ID</b> s1154850</span>
+    <span><b>School</b> Yuan Ze University</span>
+    <span><b>Tools</b> Python · PyTorch · CPU</span>
+  </div>
+  <div class="links">
+    <a class="btn" href="https://github.com/Tommy-s1154850/s1154850">GitHub repository</a>
+    <a class="btn" href="https://youtu.be/zMZM2nzZOfE">Demo video</a>
+    <a class="btn" href="https://github.com/Tommy-s1154850/s1154850/tree/main/slides">Slides</a>
+    <a class="btn" href="https://github.com/pytorch/examples/tree/main/dcgan">Original PyTorch example</a>
+  </div>
+</header>
+
+<h2 style="margin-top:36px">Summary</h2>
+<p>I ran the official PyTorch DCGAN example, changed it into a smaller 32×32 version that can train on a CPU, and trained it on MNIST and Fashion-MNIST with the same settings. I also added an evaluation script to score the generated images.</p>
+<div class="kpis">
+  <div class="kpi"><div class="v mn">7.54</div><div class="l">MNIST score<br>(real images: 9.66)</div></div>
+  <div class="kpi"><div class="v fa">5.71</div><div class="l">Fashion-MNIST score<br>(real images: 7.74)</div></div>
+  <div class="kpi"><div class="v">78% / 74%</div><div class="l">Share of the real-image score (MNIST / Fashion)</div></div>
+  <div class="kpi"><div class="v">10</div><div class="l">Epochs, about 70 minutes per dataset on CPU</div></div>
+</div>
+</section>
+
+<section id="background">
+<p class="eyebrow">02 · Background</p>
+<h2>What is a DCGAN?</h2>
+<p>A GAN has two networks that compete with each other:</p>
+<ul class="tight">
+  <li>The <b>Generator (G)</b> takes a random 100-dimensional vector <i>z</i> (the <b>latent vector</b>) and turns it into an image.</li>
+  <li>The <b>Discriminator (D)</b> looks at an image and decides whether it is real or made by G.</li>
+</ul>
+<p>D tries to tell real from fake, and G tries to fool D. This competition is called the <b>adversarial loss</b>. As both networks improve, G learns to make realistic images.</p>
+<p><b>DCGAN</b> (Radford et al., 2016) builds both networks from convolutional layers and adds design rules, such as BatchNorm and LeakyReLU, that make GAN training more stable.</p>
+</section>
+
+<section id="method">
+<p class="eyebrow">03 · Method</p>
+<h2>Model, data and evaluation</h2>
+<h3>Data</h3>
+<p>Both datasets have 10 classes and 60,000 training images of 28×28 pixels in greyscale. I resized them to 32×32 and scaled the pixels to −1…1. Since the format is the same, the only difference between the two experiments is the image content.</p>
+
+<h3>Model</h3>
+<div class="diagram">
+<svg viewBox="0 0 980 250" role="img" aria-label="DCGAN architecture. Generator: z of size 100×1×1 goes to 256×4×4, 128×8×8, 64×16×16 and a 1×32×32 image. Discriminator: the 1×32×32 image goes to 64×16×16, 128×8×8, 256×4×4 and one probability.">
+  <style>.t{font:600 13px Inter,Arial,sans-serif;fill:#14213D}.s{font:12px "JetBrains Mono",monospace;fill:#5A6475}.h{font:700 14px Inter,Arial,sans-serif}</style>
+  <text x="10" y="22" class="h" fill="#1864AB">GENERATOR — ConvTranspose2d, each layer doubles the size</text>
+  <text x="10" y="148" class="h" fill="#C2410C">DISCRIMINATOR — Conv2d stride 2, each layer halves the size</text>
+  <!-- G -->
+  <g transform="translate(0,40)">
+    <rect x="10" y="30" width="14" height="14" fill="#DCE8F5" stroke="#1864AB"/><text x="34" y="42" class="s">z 100×1×1</text>
+    <path d="M128 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="164" y="22" width="30" height="30" fill="#DCE8F5" stroke="#1864AB"/><text x="202" y="42" class="s">256×4×4</text>
+    <path d="M276 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="312" y="15" width="44" height="44" fill="#DCE8F5" stroke="#1864AB"/><text x="364" y="42" class="s">128×8×8</text>
+    <path d="M438 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="474" y="7" width="60" height="60" fill="#DCE8F5" stroke="#1864AB"/><text x="542" y="42" class="s">64×16×16</text>
+    <path d="M628 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="664" y="0" width="74" height="74" fill="#14213D"/><text x="748" y="34" class="t">1×32×32 image</text><text x="748" y="52" class="s">Tanh</text>
+  </g>
+  <!-- D -->
+  <g transform="translate(0,166)">
+    <rect x="10" y="0" width="74" height="74" fill="#14213D"/><text x="94" y="42" class="s">1×32×32</text>
+    <path d="M168 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="204" y="7" width="60" height="60" fill="#FBE6DA" stroke="#C2410C"/><text x="272" y="42" class="s">64×16×16</text>
+    <path d="M358 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="394" y="15" width="44" height="44" fill="#FBE6DA" stroke="#C2410C"/><text x="446" y="42" class="s">128×8×8</text>
+    <path d="M528 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="564" y="22" width="30" height="30" fill="#FBE6DA" stroke="#C2410C"/><text x="602" y="42" class="s">256×4×4</text>
+    <path d="M684 37h26" stroke="#14213D" stroke-width="2" marker-end="url(#a)"/>
+    <circle cx="730" cy="37" r="10" fill="#FBE6DA" stroke="#C2410C"/><text x="748" y="34" class="t">P(real)</text><text x="748" y="52" class="s">Sigmoid</text>
+  </g>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#14213D"/></marker></defs>
+</svg>
+</div>
+
+<h3>Training loop</h3>
+<p>For every batch, D is updated first and then G:</p>
+<pre><code><span class="c"># (1) Update D: real images -> 1, fake images -> 0</span>
+loss_real = bce(D(real), ones)
+fake = G(torch.randn(b, 100, 1, 1))
+loss_fake = bce(D(fake.detach()), zeros)   <span class="c"># detach: do not update G here</span>
+optD.step()
+
+<span class="c"># (2) Update G: make D think the fakes are real</span>
+loss_G = bce(D(fake), ones)
+optG.step()</code></pre>
+<p>Settings: batch size 128, 10 epochs, Adam with learning rate 0.0002 (same as the paper), fixed random seed.</p>
+
+<h3>Evaluation</h3>
+<p>A GAN has no “accuracy”, so I first trained a small CNN classifier on real images to act as a <b>judge</b> (test accuracy 99.0% on MNIST, 90.0% on Fashion-MNIST). Then I generated 10,000 images and measured:</p>
+<ul class="tight">
+  <li><b>Inception Score (IS)</b>: higher when the images are clear and the classes are varied (maximum 10). I compare it with the judge’s score on real images.</li>
+  <li><b>Class distribution</b>: the share of images in each class. Ideally every class gets 10%.</li>
+</ul>
+</section>
+
+<section id="changes">
+<p class="eyebrow">04 · My modifications</p>
+<h2>What I changed from the original code</h2>
+<div class="tablewrap"><table>
+  <tr><th>Item</th><th>Original <code>main.py</code></th><th>My version</th></tr>
+  <tr><td>Image size</td><td>64×64 (5 layers)</td><td>32×32 (4 layers), runs on a CPU</td></tr>
+  <tr><td>Datasets</td><td>No Fashion-MNIST</td><td>MNIST and Fashion-MNIST</td></tr>
+  <tr><td>Random seed</td><td>Random</td><td>Fixed, results can be reproduced</td></tr>
+  <tr><td>Training record</td><td>Printed on screen only</td><td>Every step saved to <code>loss.csv</code></td></tr>
+  <tr><td>Sample images</td><td>One file, overwritten</td><td>One image per epoch</td></tr>
+  <tr><td>Evaluation</td><td>None, judged by eye</td><td>New <code>evaluate.py</code>: judge classifier, Inception Score, class distribution, loss curves, latent interpolation</td></tr>
+</table></div>
+</section>
+
+<section id="results">
+<p class="eyebrow">05 · Results</p>
+<h2>Results</h2>
+<div class="tablewrap"><table>
+  <tr><th>Dataset</th><th class="num">IS (generated)</th><th class="num">IS (real)</th><th class="num">Share reached</th><th>Rarest class</th></tr>
+  <tr><td><b class="mn">MNIST</b></td><td class="num"><b>7.54</b></td><td class="num">9.66</td><td class="num">78%</td><td>Digit 4 (5.7%)</td></tr>
+  <tr><td><b class="fa">Fashion-MNIST</b></td><td class="num"><b>5.71</b></td><td class="num">7.74</td><td class="num">74%</td><td>Sandal (4.9%)</td></tr>
+</table></div>
+
+<figure>
+  <img class="pix" src="results/mnist/progress.png" alt="MNIST: the same 16 latent vectors at epochs 1, 2, 3, 5 and 10. Blurry strokes become clear digits.">
+  <img class="pix" src="results/fashion/progress.png" alt="Fashion-MNIST: the same 16 latent vectors at epochs 1, 2, 3, 5 and 10. Blurry blobs become shirts, trousers and shoes." style="margin-top:10px">
+  <figcaption><b>Figure 1. Training progress.</b> The same latent vectors at epochs 1, 2, 3, 5 and 10. The shapes are already correct by epoch 3; later epochs improve the details.</figcaption>
+</figure>
+
+<figure>
+  <img src="results/mnist/class_distribution.png" alt="Class of 10,000 generated MNIST images. Digit 4 is lowest at 5.7% and digit 0 highest at 13.4%; the dashed line marks 10%.">
+  <img src="results/fashion/class_distribution.png" alt="Class of 10,000 generated Fashion-MNIST images. Sandal is lowest at 4.9% and T-shirt highest at 13.3%; the dashed line marks 10%." style="margin-top:10px">
+  <figcaption><b>Figure 2. Class distribution.</b> No class is missing, but harder classes (digit 4, sandals) are generated less often.</figcaption>
+</figure>
+
+<figure>
+  <img src="results/mnist/loss_curve.png" alt="MNIST training curves. The generator loss rises in later epochs with growing oscillations; D(x) stays mostly above 0.8 and D(G(z)) below 0.2, never near 0.5.">
+  <figcaption><b>Figure 3. Loss and discriminator output (MNIST).</b> D’s outputs never reach the ideal 0.5 and keep oscillating. The generator loss rises in later epochs, but the images do not get worse.</figcaption>
+</figure>
+
+<div class="grid2">
+  <figure><img class="pix" src="results/mnist/interpolation.png" alt="MNIST interpolation: each row moves smoothly from one digit to another, for example 3 into 4"><figcaption><b>Figure 4a.</b> MNIST: 3 slowly turns into 4.</figcaption></figure>
+  <figure><img class="pix" src="results/fashion/interpolation.png" alt="Fashion-MNIST interpolation: each row moves smoothly from one garment to another, for example a pullover into trousers"><figcaption><b>Figure 4b.</b> Fashion-MNIST: a pullover slowly turns into trousers.</figcaption></figure>
+</div>
+<p>In Figure 4, each row moves step by step between two random latent vectors. The images change smoothly, so G has learned a continuous space instead of memorising training images.</p>
+</section>
+
+<section id="conclusion">
+<p class="eyebrow">06 · Conclusion</p>
+<h2>Conclusion</h2>
+<ol class="steps">
+  <li><b>Both datasets trained successfully</b> on a CPU, and the images took shape by epoch 3.</li>
+  <li><b>Fashion-MNIST is harder.</b> It reached 74% of the real-image score, compared with 78% for MNIST. Clothes have textures and prints, and several tops look alike.</li>
+  <li><b>Hard classes are generated less often</b> (digit 4, sandals), a mild form of mode collapse.</li>
+  <li><b>GAN training is unstable</b>, and the loss does not show image quality. You need to look at the generated images.</li>
+</ol>
+<p><b>Limitations:</b> each experiment was run once, for 10 epochs at 32×32. With a GPU, the original 64×64 model and more epochs should give better details.</p>
+</section>
+
+<section id="code">
+<p class="eyebrow">07 · How to run</p>
+<h2>How to run</h2>
+<pre><code>git clone https://github.com/Tommy-s1154850/s1154850.git
+cd s1154850
+pip install -r requirements.txt
+
+python train.py --dataset mnist        <span class="c"># about 70 min on CPU; add --accel for GPU</span>
+python train.py --dataset fashion
+python evaluate.py --dataset mnist
+python evaluate.py --dataset fashion</code></pre>
+<p>The datasets download automatically. Trained models are included in <code>results/</code>, so <code>evaluate.py</code> can run without training first.</p>
+<h3>Links</h3>
+<ul class="tight">
+  <li>GitHub repository: <a href="https://github.com/Tommy-s1154850/s1154850">github.com/Tommy-s1154850/s1154850</a></li>
+  <li>Demo video: <a href="https://youtu.be/zMZM2nzZOfE">youtu.be/zMZM2nzZOfE</a></li>
+  <li>Slides: <a href="https://github.com/Tommy-s1154850/s1154850/tree/main/slides">slides folder</a></li>
+</ul>
+</section>
+
+<section id="refs">
+<p class="eyebrow">08 · References</p>
+<h2>References</h2>
+<ol class="steps">
+  <li>A. Radford, L. Metz, S. Chintala. <i>Unsupervised Representation Learning with Deep Convolutional GANs.</i> ICLR 2016. <a href="https://arxiv.org/abs/1511.06434">arXiv:1511.06434</a></li>
+  <li>I. Goodfellow et al. <i>Generative Adversarial Nets.</i> NeurIPS 2014. <a href="https://arxiv.org/abs/1406.2661">arXiv:1406.2661</a></li>
+  <li>T. Salimans et al. <i>Improved Techniques for Training GANs.</i> NeurIPS 2016 (Inception Score).</li>
+  <li>H. Xiao, K. Rasul, R. Vollgraf. <i>Fashion-MNIST.</i> 2017. <a href="https://arxiv.org/abs/1708.07747">arXiv:1708.07747</a></li>
+  <li>PyTorch examples: <a href="https://github.com/pytorch/examples/tree/main/dcgan">DCGAN</a> (BSD-3-Clause)</li>
+</ol>
+<p style="font-size:15px;color:var(--soft)">The code is adapted from the official PyTorch DCGAN example. I used an AI tool (Claude) to help write the code and documents; I reviewed and understand all of the content.</p>
+</section>
+
+<footer>蕭竣 (s1154850) · EEB532 Pattern Recognition · Yuan Ze University · 2026</footer>
+</main>
+</div>
+
+<script>
+  // highlight the current section in the side navigation
+  const links=[...document.querySelectorAll('nav a')];
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

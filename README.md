@@ -1,7 +1,7 @@
 # DCGAN Image Generation: MNIST vs Fashion-MNIST
 
-**EEB532 Pattern Recognition — Final Project | Topic 3: Image Generation**
-Hsiao Chun (蕭竣, s1154850) | Yuan Ze University
+**Pattern Recognition — Final Project | Topic 3: Image Generation**
+蕭竣 1154850
 
 Using the official PyTorch DCGAN example ([pytorch/examples/dcgan](https://github.com/pytorch/examples/tree/main/dcgan)),
 I trained **MNIST (handwritten digits)** and **Fashion-MNIST (clothing)** with the same settings and compared how hard each one is to generate.

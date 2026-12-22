@@ -6,6 +6,8 @@
 使用 PyTorch 官方的 DCGAN 範例（[pytorch/examples/dcgan](https://github.com/pytorch/examples/tree/main/dcgan)），
 用相同設定分別訓練 **MNIST（手寫數字）** 和 **Fashion-MNIST（衣服）**，比較兩者生成圖片的難度。
 
+Demonstration video: https://youtu.be/zMZM2nzZOfE
+
 ![訓練過程](results/mnist/progress.png)
 ![訓練過程](results/fashion/progress.png)
 <sub>同一組隨機向量 z 在第 1、2、3、5、10 個 epoch 生成的圖</sub>
